@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171512" />
+    <title>검은 종 호텔 - 방 탈출</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="검은 종 호텔 처음으로">
+          <span class="brand-mark" aria-hidden="true">⌑</span>
+          <span>검은 종 호텔</span>
+        </a>
+        <div class="topbar-right">
+          <span class="save-status"><span class="status-dot"></span> 진행 상황 자동 저장</span>
+          <span class="timer-display" id="timer-display" aria-live="off">15:00</span>
+          <span class="score-display" id="score-display">점수 0</span>
+          <button class="text-button clue-toggle" id="clue-toggle" type="button" aria-controls="clue-panel" aria-expanded="false">단서 <span id="header-clue-count">0</span></button>
+          <button class="text-button" id="record-button" type="button">기록</button>
+          <button class="text-button" id="reset-button" type="button">새 게임</button>
+        </div>
+      </header>
+
+      <section class="intro">
+        <div class="eyebrow">POINT &amp; CLICK ESCAPE</div>
+        <h1>눈을 크게 뜨고,<br /><span>숨겨진 답을 찾아.</span></h1>
+        <p>방 안의 단서를 모아 암호를 풀고 다음 공간으로 나아가세요.</p>
+      </section>
+
+      <nav class="stage-nav" id="stage-nav" aria-label="스테이지 선택"></nav>
+
+      <section class="game-layout" aria-label="게임 화면">
+        <div class="room-card">
+          <div class="room-heading">
+            <div>
+              <span class="eyebrow" id="stage-kicker"></span>
+              <h2 id="stage-title"></h2>
+            </div>
+            <span class="room-progress" id="room-progress"></span>
+          </div>
+          <p class="room-description" id="stage-description"></p>
+
+          <div class="room-scene" id="room-scene">
+            <div class="scene-glow"></div>
+            <div class="scene-art" id="scene-art" aria-hidden="true"></div>
+            <div class="scene-label"><span class="status-dot"></span> 조사 가능한 곳을 선택하세요</div>
+            <div class="hotspots" id="hotspots"></div>
+          </div>
+
+          <nav class="puzzle-tray" id="puzzle-tray" aria-label="방의 퍼즐"></nav>
+          <div class="room-footer">
+            <div class="room-actions">
+              <button class="hint-button" id="hint-button" type="button">
+                <span aria-hidden="true">✧</span> 힌트 보기
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="clue-backdrop" id="clue-backdrop" hidden></div>
+        <aside class="side-panel" id="clue-panel" role="dialog" aria-modal="true" aria-labelledby="clue-panel-title">
+          <section class="panel-section">
+            <div class="section-title">
+              <div><span class="section-icon">✳</span><h3 id="clue-panel-title">수집한 단서</h3></div>
+              <div class="clue-panel-actions">
+                <span class="count-badge" id="clue-count">0</span>
+                <button class="panel-close" id="close-clue-panel" type="button" aria-label="단서 창 닫기">×</button>
+              </div>
+            </div>
+            <p class="panel-hint">찾은 단서가 여기에 기록됩니다.</p>
+            <ul class="clue-list" id="clue-list"></ul>
+          </section>
+          <section class="diary-section">
+            <div class="section-title">
+              <div><span class="section-icon diary-icon">⌁</span><h3>탐험 기록</h3></div>
+            </div>
+            <p id="diary-text">주변을 살펴보세요. 작은 흔적도 중요한 단서일 수 있습니다.</p>
+          </section>
+          <div class="side-footer"><span>ESCAPE LOG</span><span id="save-label">기록은 이 기기에 저장됩니다</span></div>
+        </aside>
+      </section>
+      <footer class="page-footer">조용히 살펴보고, 단서를 연결해 보세요. 정답은 이미 방 안에 있습니다.</footer>
+    </main>
+
+    <dialog class="modal" id="inspect-dialog" aria-labelledby="inspect-title">
+      <form method="dialog" class="modal-card">
+        <button class="close-button" aria-label="닫기">×</button>
+        <div class="modal-symbol" id="inspect-symbol">⌕</div>
+        <div class="eyebrow">자세히 살펴보기</div>
+        <h2 id="inspect-title"></h2>
+        <p id="inspect-description"></p>
+        <div class="clue-reveal" id="clue-reveal" hidden>
+          <span>새로운 단서를 발견했습니다</span>
+          <strong id="clue-reveal-text"></strong>
+        </div>
+        <button class="primary-button modal-action" id="inspect-puzzle-button" type="button" hidden>이 퍼즐 풀기</button>
+        <button class="primary-button modal-action">확인</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="puzzle-dialog" aria-labelledby="puzzle-title">
+      <form class="modal-card puzzle-card" id="puzzle-form">
+        <button class="close-button" id="close-puzzle-button" type="button" aria-label="닫기">×</button>
+        <div class="modal-symbol">▦</div>
+        <div class="eyebrow" id="puzzle-type-label">호텔 퍼즐</div>
+        <h2 id="puzzle-title"></h2>
+        <p id="puzzle-prompt"></p>
+        <div class="answer-area" id="answer-area">
+          <label class="sr-only" for="answer-input">정답 입력</label>
+          <input id="answer-input" class="answer-input" autocomplete="off" />
+        </div>
+        <div class="sequence-area" id="sequence-area" hidden>
+          <p class="puzzle-instruction" id="sequence-status"></p>
+          <div class="sequence-buttons" id="sequence-buttons"></div>
+        </div>
+        <div class="connect-area" id="connect-area" hidden>
+          <p class="puzzle-instruction" id="connect-status"></p>
+          <div class="connection-board" id="connection-board"></div>
+        </div>
+        <div class="maze-area" id="maze-area" hidden>
+          <div class="maze-grid" id="maze-grid" aria-label="미로"></div>
+          <div class="maze-controls" aria-label="미로 이동">
+            <button type="button" data-move="up" aria-label="위로 이동">↑</button>
+            <button type="button" data-move="left" aria-label="왼쪽으로 이동">←</button>
+            <button type="button" data-move="down" aria-label="아래로 이동">↓</button>
+            <button type="button" data-move="right" aria-label="오른쪽으로 이동">→</button>
+          </div>
+          <p class="puzzle-instruction" id="maze-status">화살표 키 또는 버튼으로 출구를 찾아보세요.</p>
+        </div>
+        <p class="answer-feedback" id="answer-feedback" aria-live="polite"></p>
+        <button class="primary-button modal-action" id="puzzle-submit" type="submit">정답 확인</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="hint-dialog" aria-labelledby="hint-title">
+      <section class="modal-card hint-card">
+        <button class="close-button" id="close-hint-button" type="button" aria-label="닫기">×</button>
+        <div class="modal-symbol">✧</div>
+        <div class="eyebrow">호텔 관리인의 메모</div>
+        <h2 id="hint-title">막히셨나요?</h2>
+        <label class="hint-select-label" for="hint-puzzle-select">힌트를 볼 퍼즐</label>
+        <select class="hint-select" id="hint-puzzle-select"></select>
+        <p id="hint-intro"></p>
+        <ol class="hint-list" id="hint-list" aria-live="polite"></ol>
+        <p class="hint-progress" id="hint-progress"></p>
+        <button class="primary-button modal-action" id="reveal-hint-button" type="button">힌트 하나 보기</button>
+      </section>
+    </dialog>
+
+    <dialog class="modal" id="unlock-dialog" aria-labelledby="unlock-title">
+      <form method="dialog" class="modal-card unlock-card">
+        <div class="unlock-sparkle" aria-hidden="true">✦</div>
+        <div class="eyebrow">STAGE CLEAR</div>
+        <h2 id="unlock-title">문이 열렸습니다</h2>
+        <p id="unlock-message"></p>
+        <button class="primary-button modal-action" id="next-stage-button" type="button">다음 공간으로</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="start-dialog" aria-labelledby="start-title">
+      <section class="modal-card start-card">
+        <div class="modal-symbol">⌑</div>
+        <div class="eyebrow">검은 종 호텔</div>
+        <h2 id="start-title">체크인하시겠습니까?</h2>
+        <p>세 개의 방에서 각각 세 가지 퍼즐을 풀어 탈출하세요.<br />제한 시간은 15분이며, 힌트를 쓸 때마다 점수가 줄어듭니다.</p>
+        <button class="primary-button modal-action" id="start-run-button" type="button">게임 시작</button>
+      </section>
+    </dialog>
+
+    <dialog class="modal" id="result-dialog" aria-labelledby="result-title">
+      <section class="modal-card result-card">
+        <div class="unlock-sparkle" id="result-symbol" aria-hidden="true">✦</div>
+        <div class="eyebrow">GAME RESULT</div>
+        <h2 id="result-title"></h2>
+        <p id="result-message"></p>
+        <div class="result-stats" id="result-stats"></div>
+        <button class="hint-button modal-action" id="result-record-button" type="button">플레이 기록 보기</button>
+        <button class="primary-button modal-action" id="restart-run-button" type="button">다시 도전하기</button>
+      </section>
+    </dialog>
+
+    <dialog class="modal" id="record-dialog" aria-labelledby="record-title">
+      <section class="modal-card record-card">
+        <button class="close-button" id="close-record-button" type="button" aria-label="닫기">×</button>
+        <div class="modal-symbol">⌁</div>
+        <div class="eyebrow">플레이 기록</div>
+        <h2 id="record-title">호텔 방문 기록</h2>
+        <div class="record-summary" id="record-summary"></div>
+        <ol class="record-list" id="record-list"></ol>
+      </section>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
